@@ -60,6 +60,7 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
    - El script flashea en streaming `boot`, `cust` (`/vendor`) y `system` (~2 minutos) y **nunca toca** `recovery`, `nvram`, `preloader`, `lk` ni `tee`.
 5. *(Opcional)* Flashea **MindTheGapps 13.0 ARM64** y/o **Magisk**.
 6. Reinicia a **System** (el primer arranque tarda unos 2–3 minutos).
+   - *Nota:* Tras una instalación limpia, si no detecta la tarjeta SIM durante el primer arranque / asistente inicial, basta con **reiniciar una vez** al terminar — en el segundo arranque el módem queda inicializado y la SIM funciona con normalidad.
 
 ---
 

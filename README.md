@@ -76,6 +76,7 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
    - The installer flashes `boot`, `cust` (`/vendor`), and `system` directly in streaming mode (~2 minutes) and **never touches** `recovery`, `nvram`, `preloader`, `lk`, or `tee`.
 5. *(Optional)* Flash **MindTheGapps 13.0 ARM64** and/or **Magisk**.
 6. Reboot to **System** (first boot takes ~2–3 minutes).
+   - *Note:* After a clean wipe, if your SIM card is not detected during the very first boot / Setup Wizard, simply **reboot once** after setup — the modem finishes initializing on the second boot and SIM/LTE will work normally.
 
 ---
 
