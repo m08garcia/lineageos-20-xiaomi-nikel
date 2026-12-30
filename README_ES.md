@@ -11,9 +11,9 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
 
 ## Capturas de pantalla
 
-| Pantalla de inicio | Ajustes rápidos | Android 13 / LineageOS 20 | Widevine L3 (CDM v17) |
-|:---:|:---:|:---:|:---:|
-| ![Pantalla de inicio](screenshots/01_homescreen.png) | ![Ajustes rápidos](screenshots/02_quicksettings.png) | ![Versión de Android](screenshots/03_android_version.png) | ![Widevine L3](screenshots/04_drm_widevine_l3.png) |
+| Pantalla de inicio | Ajustes rápidos | Android 13 / LineageOS 20 | Helio X20 (MT6797M) | Widevine L3 (CDM v17) |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Pantalla de inicio](screenshots/01_homescreen.png) | ![Ajustes rápidos](screenshots/02_quicksettings.png) | ![Versión de Android](screenshots/03_android_version.png) | ![MediaTek Helio X20](screenshots/05_hardware_cpu.png) | ![Widevine L3](screenshots/04_drm_widevine_l3.png) |
 
 ---
 
