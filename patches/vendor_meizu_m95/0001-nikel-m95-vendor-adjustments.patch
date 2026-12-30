@@ -1,0 +1,51 @@
+diff --git a/Android.mk b/Android.mk
+index eb5638c..d8392cb 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -4,7 +4,7 @@
+ 
+ LOCAL_PATH := $(call my-dir)
+ 
+-ifeq ($(TARGET_DEVICE),m95)
++ifneq ($(filter m95 nikel,$(TARGET_DEVICE)),)
+ 
+ # vulkan.mt6797.so -> egl/libGLES_mali.so symlinks. In the stock firmware
+ # vendor/lib{,64}/hw/vulkan.mt6797.so is a symlink to the Mali blob; the
+diff --git a/m95-vendor.mk b/m95-vendor.mk
+index 6699ed0..a81018e 100644
+--- a/m95-vendor.mk
++++ b/m95-vendor.mk
+@@ -396,12 +396,10 @@ PRODUCT_COPY_FILES += \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/audio.primary.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/audio.primary.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/camera.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/camera.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/consumerir.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/consumerir.mt6797.so \
+-    vendor/meizu/m95/proprietary/vendor/lib/hw/gatekeeper.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/gatekeeper.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/gatekeeper.mz6797_6m_n.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/gatekeeper.mz6797_6m_n.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/gps.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/gps.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/gralloc.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/gralloc.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/hwcomposer.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/hwcomposer.mt6797.so \
+-    vendor/meizu/m95/proprietary/vendor/lib/hw/keystore.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/keystore.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/keystore.mz6797_6m_n.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/keystore.mz6797_6m_n.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/libMcGatekeeper.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/libMcGatekeeper.so \
+     vendor/meizu/m95/proprietary/vendor/lib/hw/libMcTeeKeymaster.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/libMcTeeKeymaster.so \
+@@ -680,7 +678,6 @@ PRODUCT_COPY_FILES += \
+     vendor/meizu/m95/proprietary/vendor/lib/libvtmal.so:$(TARGET_COPY_OUT_VENDOR)/lib/libvtmal.so \
+     vendor/meizu/m95/proprietary/vendor/lib/libwfo_jni.so:$(TARGET_COPY_OUT_VENDOR)/lib/libwfo_jni.so \
+     vendor/meizu/m95/proprietary/vendor/lib/libwo.so:$(TARGET_COPY_OUT_VENDOR)/lib/libwo.so \
+-    vendor/meizu/m95/proprietary/vendor/lib/mediadrm/libwvdrmengine.so:$(TARGET_COPY_OUT_VENDOR)/lib/mediadrm/libwvdrmengine.so \
+     vendor/meizu/m95/proprietary/vendor/lib/mtk-ril.so:$(TARGET_COPY_OUT_VENDOR)/lib/mtk-ril.so \
+     vendor/meizu/m95/proprietary/vendor/lib/mtk-rilmd2.so:$(TARGET_COPY_OUT_VENDOR)/lib/mtk-rilmd2.so \
+     vendor/meizu/m95/proprietary/vendor/lib/mtk-rilproxy.so:$(TARGET_COPY_OUT_VENDOR)/lib/mtk-rilproxy.so \
+@@ -691,12 +688,10 @@ PRODUCT_COPY_FILES += \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/audio.primary.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/audio.primary.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/camera.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/camera.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/consumerir.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/consumerir.mt6797.so \
+-    vendor/meizu/m95/proprietary/vendor/lib64/hw/gatekeeper.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/gatekeeper.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/gatekeeper.mz6797_6m_n.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/gatekeeper.mz6797_6m_n.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/gps.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/gps.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/gralloc.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/gralloc.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/hwcomposer.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/hwcomposer.mt6797.so \
+-    vendor/meizu/m95/proprietary/vendor/lib64/hw/keystore.mt6797.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/keystore.mt6797.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/keystore.mz6797_6m_n.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/keystore.mz6797_6m_n.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/libMcGatekeeper.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/libMcGatekeeper.so \
+     vendor/meizu/m95/proprietary/vendor/lib64/hw/libMcTeeKeymaster.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/libMcTeeKeymaster.so \

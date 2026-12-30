@@ -1,0 +1,189 @@
+diff --git a/camera/common/1.0/default/CameraModule.cpp b/camera/common/1.0/default/CameraModule.cpp
+index 4b9fb8e..119eed4 100644
+--- a/camera/common/1.0/default/CameraModule.cpp
++++ b/camera/common/1.0/default/CameraModule.cpp
+@@ -201,6 +201,12 @@ void CameraModule::deriveCameraCharacteristicsKeys(
+         }
+     }
+ 
++    if (!chars.exists(ANDROID_CONTROL_AE_COMPENSATION_STEP)) {
++        camera_metadata_rational_t aeStep = {1, 3};
++        chars.update(ANDROID_CONTROL_AE_COMPENSATION_STEP, &aeStep, 1);
++        derivedCharKeys.push(ANDROID_CONTROL_AE_COMPENSATION_STEP);
++    }
++
+     // Add those newly added keys to AVAILABLE_CHARACTERISTICS_KEYS
+     // This has to be done at this end of this function.
+     if (derivedCharKeys.size() > 0) {
+diff --git a/camera/device/3.2/default/CameraDeviceSession.cpp b/camera/device/3.2/default/CameraDeviceSession.cpp
+index 6e5c714..fb59b70 100644
+--- a/camera/device/3.2/default/CameraDeviceSession.cpp
++++ b/camera/device/3.2/default/CameraDeviceSession.cpp
+@@ -944,6 +944,9 @@ bool CameraDeviceSession::preProcessConfigurationLocked(
+             mStreamMap[id].rotation = (int) requestedConfiguration.streams[i].rotation;
+             mStreamMap[id].usage = (uint32_t) requestedConfiguration.streams[i].usage;
+         }
++        if (mStreamMap[id].format == HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED) {
++            mStreamMap[id].usage |= 0x04000000u;
++        }
+         (*streams)[i] = &mStreamMap[id];
+     }
+ 
+diff --git a/camera/device/3.3/default/CameraDeviceSession.cpp b/camera/device/3.3/default/CameraDeviceSession.cpp
+index 60174fb..b3ea0e0 100644
+--- a/camera/device/3.3/default/CameraDeviceSession.cpp
++++ b/camera/device/3.3/default/CameraDeviceSession.cpp
+@@ -101,6 +101,11 @@ Return<void> CameraDeviceSession::configureStreams_3_3(
+     } else if (ret != OK) {
+         status = Status::INTERNAL_ERROR;
+     } else {
++        for (uint32_t i = 0; i < stream_list.num_streams; i++) {
++            if (stream_list.streams[i]->format == HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED) {
++                stream_list.streams[i]->usage |= 0x04000000u;
++            }
++        }
+         convertToHidl(stream_list, &outStreams);
+         mFirstRequest = true;
+     }
+diff --git a/camera/provider/2.4/default/Android.bp b/camera/provider/2.4/default/Android.bp
+index bccd6cb..e651795 100644
+--- a/camera/provider/2.4/default/Android.bp
++++ b/camera/provider/2.4/default/Android.bp
+@@ -12,6 +12,12 @@ cc_library_shared {
+     defaults: ["hidl_defaults"],
+     proprietary: true,
+     srcs: ["LegacyCameraProviderImpl_2_4.cpp"],
++    arch: {
++        arm: {
++            shared_libs: ["libnikelshim"],
++            ldflags: ["-Wl,--no-as-needed"],
++        },
++    },
+     shared_libs: [
+         "android.hardware.camera.common@1.0",
+         "android.hardware.camera.device@1.0",
+@@ -96,6 +102,12 @@ cc_library_shared {
+     proprietary: true,
+     relative_install_path: "hw",
+     srcs: ["CameraProvider_2_4.cpp"],
++    arch: {
++        arm: {
++            shared_libs: ["libnikelshim"],
++            ldflags: ["-Wl,--no-as-needed"],
++        },
++    },
+     shared_libs: [
+         "android.hardware.camera.common@1.0",
+         "android.hardware.camera.device@1.0",
+@@ -180,6 +192,8 @@ cc_binary {
+     name: "android.hardware.camera.provider@2.4-service",
+     defaults: ["camera_service_defaults"],
+     compile_multilib: "32",
++    shared_libs: ["libnikelshim"],
++    ldflags: ["-Wl,--no-as-needed"],
+     init_rc: ["android.hardware.camera.provider@2.4-service.rc"],
+ }
+ 
+diff --git a/camera/provider/2.4/default/android.hardware.camera.provider@2.4-service.rc b/camera/provider/2.4/default/android.hardware.camera.provider@2.4-service.rc
+index f7ac9f8..e20a042 100644
+--- a/camera/provider/2.4/default/android.hardware.camera.provider@2.4-service.rc
++++ b/camera/provider/2.4/default/android.hardware.camera.provider@2.4-service.rc
+@@ -1,8 +1,8 @@
+ service vendor.camera-provider-2-4 /vendor/bin/hw/android.hardware.camera.provider@2.4-service
+     interface android.hardware.camera.provider@2.4::ICameraProvider legacy/0
++    setenv LD_PRELOAD /vendor/lib/libnikelshim.so
+     class hal
+     user cameraserver
+     group audio camera input drmrpc
+     ioprio rt 4
+-    capabilities SYS_NICE
+     task_profiles CameraServiceCapacity MaxPerformance
+diff --git a/graphics/composer/2.1/utils/hwc2on1adapter/HWC2On1Adapter.cpp b/graphics/composer/2.1/utils/hwc2on1adapter/HWC2On1Adapter.cpp
+index 2ae7cd0..6af65ef 100644
+--- a/graphics/composer/2.1/utils/hwc2on1adapter/HWC2On1Adapter.cpp
++++ b/graphics/composer/2.1/utils/hwc2on1adapter/HWC2On1Adapter.cpp
+@@ -1227,12 +1227,26 @@ bool HWC2On1Adapter::Display::prepare() {
+ 
+     // +1 is for framebuffer target layer.
+     mHwc1RequestedContents->numHwLayers = mLayers.size() + 1;
++    bool anySkipped = false;
+     for (auto& layer : mLayers) {
+         auto& hwc1Layer = mHwc1RequestedContents->hwLayers[layer->getHwc1Id()];
+         hwc1Layer.releaseFenceFd = -1;
+         hwc1Layer.acquireFenceFd = -1;
+         ALOGV("Applying states for layer %" PRIu64 " ", layer->getId());
+         layer->applyState(hwc1Layer);
++        if ((hwc1Layer.flags & HWC_SKIP_LAYER) != 0) {
++            anySkipped = true;
++        }
++    }
++    // Avoid MTK HWC1.5 mixed OVL+FBT transition flickers during animations:
++    // if any layer requires GPU composition, compose the entire frame atomically
++    // in one GPU pass (static 1:1 fullscreen apps stay 100% on zero-copy OVL).
++    if (anySkipped) {
++        for (auto& layer : mLayers) {
++            auto& hwc1Layer = mHwc1RequestedContents->hwLayers[layer->getHwc1Id()];
++            hwc1Layer.compositionType = HWC_FRAMEBUFFER;
++            hwc1Layer.flags |= HWC_SKIP_LAYER;
++        }
+     }
+ 
+     prepareFramebufferTarget();
+@@ -2211,9 +2225,29 @@ void HWC2On1Adapter::Layer::applyCompositionType(hwc_layer_1_t& hwc1Layer) {
+             hwc1Layer.compositionType = HWC_FRAMEBUFFER;
+             hwc1Layer.flags |= HWC_SKIP_LAYER;
+             break;
+-        case Composition::Device:
++        case Composition::Device: {
+             hwc1Layer.compositionType = HWC_FRAMEBUFFER;
++            // MTK MT6797 HWC1.5 routes scaled layers (Android 13 zoomed wallpaper,
++            // app open/exit zoom animations) through MDP AsyncBliterHandler which
++            // blanks/glitches layers; also guard null-buffer (format 0) layers.
++            // Fall back scaled/null-buffer layers to GPU (Client) composition while
++            // keeping unscaled 1:1 layers on zero-copy OVL hardware overlays.
++            int32_t dstW = mDisplayFrame.right - mDisplayFrame.left;
++            int32_t dstH = mDisplayFrame.bottom - mDisplayFrame.top;
++            float srcW = mSourceCrop.right - mSourceCrop.left;
++            float srcH = mSourceCrop.bottom - mSourceCrop.top;
++            if ((static_cast<uint32_t>(mTransform) & HAL_TRANSFORM_ROT_90) != 0) {
++                std::swap(srcW, srcH);
++            }
++            if (mBuffer.getBuffer() == nullptr ||
++                mPlaneAlpha < 0.999f ||
++                mDisplayFrame.left < 0 || mDisplayFrame.top < 0 ||
++                std::fabs(srcW - static_cast<float>(dstW)) > 1.0f ||
++                std::fabs(srcH - static_cast<float>(dstH)) > 1.0f) {
++                hwc1Layer.flags |= HWC_SKIP_LAYER;
++            }
+             break;
++        }
+         case Composition::SolidColor:
+             // In theory the following line should work, but since the HWC1
+             // version of SurfaceFlinger never used HWC_BACKGROUND, HWC1
+diff --git a/sensors/1.0/default/Sensors.cpp b/sensors/1.0/default/Sensors.cpp
+index 1100dd6..c41a744 100644
+--- a/sensors/1.0/default/Sensors.cpp
++++ b/sensors/1.0/default/Sensors.cpp
+@@ -95,7 +95,7 @@ Sensors::Sensors()
+ 
+     // Require all the old HAL APIs to be present except for injection, which
+     // is considered optional.
+-    CHECK_GE(getHalDeviceVersion(), SENSORS_DEVICE_API_VERSION_1_3);
++    CHECK_GE(getHalDeviceVersion(), SENSORS_DEVICE_API_VERSION_1_0);
+ 
+     if (getHalDeviceVersion() == SENSORS_DEVICE_API_VERSION_1_4) {
+         if (mSensorDevice->inject_sensor_data == nullptr) {
+diff --git a/sensors/1.0/default/convert.cpp b/sensors/1.0/default/convert.cpp
+index 43ee327..5fc007b 100644
+--- a/sensors/1.0/default/convert.cpp
++++ b/sensors/1.0/default/convert.cpp
+@@ -40,6 +40,9 @@ void convertFromSensor(const sensor_t &src, SensorInfo *dst) {
+     dst->requiredPermission = src.requiredPermission;
+     dst->maxDelay = src.maxDelay;
+     dst->flags = src.flags;
++    if (src.type == SENSOR_TYPE_PROXIMITY) {
++        dst->flags |= static_cast<uint32_t>(SensorFlagBits::WAKE_UP);
++    }
+ }
+ 
+ void convertToSensor(

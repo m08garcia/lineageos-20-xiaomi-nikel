@@ -1,0 +1,125 @@
+# LineageOS 20.0 (Android 13) for Xiaomi Redmi Note 4 MTK (`nikel`)
+
+*[Leer en Español](README_ES.md)*
+
+Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 MediaTek (MT6797M / Helio X20)** — codename **`nikel`**, maintained by **M08g** ([@m08garcia](https://github.com/m08garcia)).
+
+> **WARNING:** This ROM is **ONLY** for the **MediaTek Helio X20 (`nikel`)** variant of the Redmi Note 4.
+> **DO NOT** flash this on the Qualcomm Snapdragon 625 (`mido`) variant! The TWRP installer verifies the device and partition layout before flashing.
+
+---
+
+## Device Specifications
+| Component | Specification |
+|---|---|
+| Device | Xiaomi Redmi Note 4 (MTK / Chinese variant) |
+| Codename | `nikel` |
+| SoC | MediaTek MT6797M (Helio X20, 10-core ARM64) |
+| GPU | ARM Mali-T880 MP4 |
+| Kernel | Linux 3.18.22 (stock `nikel` kernel backported for Android 13) |
+| Vendor partition | Repurposed stock `cust` partition (`mmcblk0p26`, 518 MiB) |
+| Android / ROM | LineageOS 20.0 (Android 13, `TQ3A.230901.001`) |
+
+---
+
+## What Works
+- **Boot & Display:** Smooth 60 FPS Mali-T880 GPU acceleration, HWC2On1Adapter scaled/fading layer composition fix (no wallpaper blackouts or transition flicker)
+- **RIL / Mobile Data / Calls:** Dual-SIM, LTE/3G/2G, incoming/outgoing voice calls, SMS
+- **Wi-Fi & Bluetooth:** Full functionality (2.4/5 GHz Wi-Fi, BT audio & pairing)
+- **Audio:** Speaker, earpiece, microphone, 3.5 mm jack, in-call audio
+- **Cameras (Rear 13 MP & Front 5 MP):** Photo capture, video recording (~30 FPS), camera switching (CMDQ V5 32-bit ioctl & Marshmallow event remap + `GraphicBuffer` allocation fix)
+- **Hardware Video Playback:** MediaTek OMX H.264/HEVC/VP9 hardware decoding (including portrait & up to 4K) + `media.swcodec` software fallback
+- **Sensors:** Accelerometer / Auto-Rotation, Gyroscope, Magnetometer (Bosch BMI160), Ambient Light / Auto-Brightness, Proximity sensor (LTR579, screen-off during calls)
+- **IR Blaster:** Consumer IR (`/dev/irtx`) works out of the box
+- **LEDs & Capacitive Keys:** RGB notification/charging LED, capacitive key backlights, proper Recents/Home/Back key mapping
+- **DRM:** Modern Android 13 **Widevine L3** (AIDL `IDrmFactory/widevine`, CDM `v17.0.0`, OEMCrypto `17.1`) + ClearKey — works with Spotify, Netflix/Prime SD, DRM Info, etc.
+- **USB:** MTP, ADB (`ro.adb.secure=1`), USB OTG
+
+## Known Limitations
+- **Widevine L1:** Not possible on `nikel` (no factory L1 TEE keys & unlocked bootloader); **Widevine L3** is provided.
+- **SELinux:** Permissive (required for legacy 3.18 MTK blobs).
+- **LTE Band 20 (800 MHz):** Hardware limitation of the Chinese MTK Redmi Note 4 (`nikel` does not have B20 RF hardware).
+
+---
+
+## Installation Instructions (TWRP)
+
+### Prerequisites
+1. **Xiaomi Redmi Note 4 MTK (`nikel`)** with an **unlocked bootloader**.
+2. **TWRP** installed on `recovery`.
+3. Download the latest flashable ZIP from the **[Releases](../../releases)** page and verify its SHA-256 checksum.
+4. *(Optional)* Download **MindTheGapps 13.0 ARM64** (for Google Play Services) and/or **Magisk**.
+
+### Flashing Steps
+1. **Back up** your important data (and ideally a TWRP backup of `NVRAM` / `Boot` / `System`).
+2. Boot into **TWRP**.
+3. If coming from MIUI or another ROM (**Clean Flash**):
+   - Go to **Wipe -> Advanced Wipe** -> select **Dalvik / ART Cache**, **Cache**, **Data** -> Swipe to Wipe.
+   - If `/data` was encrypted by MIUI, go to **Wipe -> Format Data**, type `yes`, and reboot back into TWRP.
+4. Go to **Install**, select `lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip`, and swipe to flash.
+   - *(You can also use `adb sideload lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip`.)*
+   - The installer flashes `boot`, `cust` (`/vendor`), and `system` directly in streaming mode (~2 minutes) and **never touches** `recovery`, `nvram`, `preloader`, `lk`, or `tee`.
+5. *(Optional)* Flash **MindTheGapps 13.0 ARM64** and/or **Magisk**.
+6. Reboot to **System** (first boot takes ~2–3 minutes).
+
+---
+
+## Building from Source
+
+### 1. Initialize LineageOS 20.0
+```bash
+repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs
+mkdir -p .repo/local_manifests
+cp local_manifests/nikel_mt6797.xml .repo/local_manifests/
+repo sync -c --no-clone-bundle --no-tags -j$(nproc)
+```
+
+### 2. Apply Required Patches
+```bash
+./patches/apply_patches.sh /path/to/lineage-20.0
+```
+
+### 3. Build Images
+```bash
+export BUILD_USERNAME=M08g
+source build/envsetup.sh
+lunch lineage_nikel-userdebug
+m bootimage vendorimage systemimage -j$(nproc)
+```
+
+### 4. Patch Boot Header for Stock MTK `lk` & Package TWRP ZIP
+`nikel`'s stock Marshmallow `lk` bootloader rejects non-zero `os_version` and requires `second_addr = 0x40f00000`:
+```bash
+python3 scripts/fix_boot_header.py \
+  out/target/product/nikel/boot.img \
+  out/target/product/nikel/boot_fixed.img
+
+./scripts/build_twrp_zip.sh \
+  out/target/product/nikel/boot_fixed.img \
+  out/target/product/nikel/vendor.img \
+  out/target/product/nikel/system.img \
+  lineage-20.0-UNOFFICIAL-nikel-M08g.zip
+```
+
+---
+
+## Source Repositories
+- **Device tree:** [`m08garcia/android_device_xiaomi_nikel`](https://github.com/m08garcia/android_device_xiaomi_nikel) (`lineage-20.0`)
+- **Kernel (Linux 3.18):** [`m08garcia/android_kernel_xiaomi_nikel`](https://github.com/m08garcia/android_kernel_xiaomi_nikel) (`lineage-20.0`)
+- **Vendor overrides & Widevine L3:** [`m08garcia/proprietary_vendor_xiaomi_nikel`](https://github.com/m08garcia/proprietary_vendor_xiaomi_nikel) (`lineage-20.0`)
+- **MT6797 base platform:** [ReMeizu](https://github.com/ReMeizu) (`android_device_meizu_common`, `android_vendor_meizu_m95`, `android_hardware_ril`)
+
+## Credits & Acknowledgments
+This port would not have been possible without the extraordinary work of the following projects and developers:
+
+- **[ReMeizu](https://github.com/ReMeizu)** & **[@nomorecoolnicknames](https://github.com/nomorecoolnicknames)** — The foundation of this entire MT6797 Android 13 bring-up. Almost all MediaTek Helio X20 platform integration, legacy-kernel 3.18 backports (`binder_alloc`, `sdcardfs`, HWC display driver fixes), LineageOS 20.0 framework/HAL compatibility patches, and base MT6797 vendor blobs come from their Meizu MX6 (`m95`) port:
+  - [`ReMeizu/android_device_meizu_m95`](https://github.com/ReMeizu/android_device_meizu_m95)
+  - [`ReMeizu/android_device_meizu_common`](https://github.com/ReMeizu/android_device_meizu_common)
+  - [`ReMeizu/android_vendor_meizu_m95`](https://github.com/ReMeizu/android_vendor_meizu_m95)
+  - [`ReMeizu/android_hardware_ril`](https://github.com/ReMeizu/android_hardware_ril)
+  - [`ReMeizu/android_kernel_meizu_m95`](https://github.com/ReMeizu/android_kernel_meizu_m95)
+- **[@xzyylx00](https://github.com/xzyylx00)** — Base Xiaomi Redmi Note 4 MTK (`nikel`) Linux 3.18 kernel with backported 3.18.23–3.18.140 / post-EOL security fixes and CW2015 battery gauge support:
+  - [`xzyylx00/android_kernel_xiaomi_nikel`](https://github.com/xzyylx00/android_kernel_xiaomi_nikel)
+- **[LineageOS](https://github.com/LineageOS)** — LineageOS 20.0 (Android 13), build system, and Aperture camera.
+- **[TheMuppets](https://github.com/TheMuppets)** — Android 13 AIDL Widevine L3 (`android.hardware.drm-service.widevine` + `libwvaidl.so`, CDM v17.0.0) prebuilt binaries from [`proprietary_vendor_google_redfin`](https://github.com/TheMuppets/proprietary_vendor_google_redfin) (`lineage-20`).
+- **Xiaomi / MiCode (`nikel` stock MIUI)** — Original kernel source base and stock `nikel` proprietary camera, modem firmware, Bosch BMI160 sensor, and Consumer IR binaries.
