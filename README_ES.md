@@ -9,6 +9,14 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
 
 ---
 
+## Capturas de pantalla
+
+| Pantalla de inicio | Ajustes rápidos | Android 13 / LineageOS 20 | Widevine L3 (CDM v17) |
+|:---:|:---:|:---:|:---:|
+| ![Pantalla de inicio](screenshots/01_homescreen.png) | ![Ajustes rápidos](screenshots/02_quicksettings.png) | ![Versión de Android](screenshots/03_android_version.png) | ![Widevine L3](screenshots/04_drm_widevine_l3.png) |
+
+---
+
 ## Qué funciona
 - **Pantalla y GPU:** Aceleración completa Mali-T880 a 60 FPS y animaciones fluidas (parcheado `HWC2On1Adapter` para evitar parpadeos y desapariciones del fondo)
 - **Red móvil y llamadas:** Dual-SIM, 4G/3G/2G, llamadas entrantes/salientes y SMS

@@ -9,6 +9,14 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
 
 ---
 
+## Screenshots
+
+| Home Screen | Quick Settings | Android 13 / LineageOS 20 | Widevine L3 (CDM v17) |
+|:---:|:---:|:---:|:---:|
+| ![Home Screen](screenshots/01_homescreen.png) | ![Quick Settings](screenshots/02_quicksettings.png) | ![Android Version](screenshots/03_android_version.png) | ![Widevine L3](screenshots/04_drm_widevine_l3.png) |
+
+---
+
 ## Device Specifications
 | Component | Specification |
 |---|---|
