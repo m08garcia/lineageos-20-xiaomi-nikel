@@ -9,7 +9,7 @@
   - **SHA-256:** `324697c57ecb22aeea511d7dd94d7935f1f843aac2352ae12a8e9522abb47e8c`
 - **Tested TWRP Recovery (`nikel`):** `twrp-nikel.img` (16 MiB)
   - **SHA-256:** `177dbe3d2c7da0230bf0367fff2ae15dbfed527e40e8e635493bca46c5c9a46b`
-- **Google Apps (Optional):** [MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases) ([LineageOS Wiki](https://wiki.lineageos.org/gapps/))
+- **Google Apps (Optional):** [MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases/download/MindTheGapps-13.0.0-arm64-20231025_200931/MindTheGapps-13.0.0-arm64-20231025_200931.zip) ([LineageOS Wiki](https://wiki.lineageos.org/gapps/))
 - **Root (Optional):** [Magisk Releases](https://github.com/topjohnwu/Magisk/releases)
 
 ## Highlights

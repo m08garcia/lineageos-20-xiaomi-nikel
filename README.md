@@ -54,7 +54,7 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
      ```
      Then boot straight into TWRP (`Vol Up + Power`).
 3. **ROM ZIP:** Download `lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip` from the **[Releases](https://github.com/m08garcia/lineageos-20-xiaomi-nikel/releases)** page and verify its SHA-256 checksum.
-4. *(Optional)* **Google Apps (GApps):** Download **[MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases)** (official LineageOS 20 GApps — see [LineageOS GApps Wiki](https://wiki.lineageos.org/gapps/)).
+4. *(Optional)* **Google Apps (GApps):** Download **[MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases/download/MindTheGapps-13.0.0-arm64-20231025_200931/MindTheGapps-13.0.0-arm64-20231025_200931.zip)** (official LineageOS 20 GApps — see [LineageOS GApps Wiki](https://wiki.lineageos.org/gapps/)).
 5. *(Optional)* **Root:** Download **[Magisk](https://github.com/topjohnwu/Magisk/releases)**.
 
 ### Flashing Steps
