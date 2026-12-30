@@ -1,5 +1,5 @@
 diff --git a/camera/common/1.0/default/CameraModule.cpp b/camera/common/1.0/default/CameraModule.cpp
-index 4b9fb8e..119eed4 100644
+index 4b9fb8e..b3b98d4 100644
 --- a/camera/common/1.0/default/CameraModule.cpp
 +++ b/camera/common/1.0/default/CameraModule.cpp
 @@ -201,6 +201,12 @@ void CameraModule::deriveCameraCharacteristicsKeys(
@@ -15,6 +15,35 @@ index 4b9fb8e..119eed4 100644
      // Add those newly added keys to AVAILABLE_CHARACTERISTICS_KEYS
      // This has to be done at this end of this function.
      if (derivedCharKeys.size() > 0) {
+@@ -788,6 +794,28 @@ int CameraModule::getCameraInfo(int cameraId, struct camera_info *info) {
+         normalizeRawStreamConfigurations(rawInfo.facing, m);
+         enableYuvReprocessing(m);
+         offerLargeYuvSizes(rawInfo.facing, m);
++        // Ensure flash-capable rear cameras advertise AUTO_FLASH and ALWAYS_FLASH
++        // in AE_AVAILABLE_MODES so CameraX / Aperture actually triggers the flash.
++        {
++            camera_metadata_entry flashAvail = m.find(ANDROID_FLASH_INFO_AVAILABLE);
++            if (flashAvail.count > 0 &&
++                    flashAvail.data.u8[0] == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
++                camera_metadata_entry aeModes = m.find(ANDROID_CONTROL_AE_AVAILABLE_MODES);
++                bool hasAuto = false, hasAlways = false;
++                Vector<uint8_t> updated;
++                for (size_t i = 0; i < aeModes.count; i++) {
++                    uint8_t mode = aeModes.data.u8[i];
++                    if (mode == ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH) hasAuto = true;
++                    if (mode == ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH) hasAlways = true;
++                    updated.push(mode);
++                }
++                if (!hasAuto || !hasAlways) {
++                    if (!hasAuto) updated.push(ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH);
++                    if (!hasAlways) updated.push(ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH);
++                    m.update(ANDROID_CONTROL_AE_AVAILABLE_MODES, updated);
++                }
++            }
++        }
+         deriveCameraCharacteristicsKeys(rawInfo.device_version, m);
+         cameraInfo = rawInfo;
+         cameraInfo.static_camera_characteristics = m.release();
 diff --git a/camera/device/3.2/default/CameraDeviceSession.cpp b/camera/device/3.2/default/CameraDeviceSession.cpp
 index 6e5c714..fb59b70 100644
 --- a/camera/device/3.2/default/CameraDeviceSession.cpp
