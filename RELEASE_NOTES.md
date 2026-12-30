@@ -34,3 +34,4 @@
 - **[LineageOS](https://github.com/LineageOS)** — LineageOS 20.0 (Android 13)
 - **[TheMuppets](https://github.com/TheMuppets)** — Android 13 AIDL Widevine L3 (`proprietary_vendor_google_redfin`)
 - **Xiaomi / MiCode** — Stock `nikel` MIUI kernel base & hardware blobs
+- **[TWRP 3.3.1 for `nikel` (XDA Forums)](https://xdaforums.com/t/port-twrp-recovery-for-nikel.3823132/)** — TWRP 3.3.1 recovery image (`twrp-nikel.img`)

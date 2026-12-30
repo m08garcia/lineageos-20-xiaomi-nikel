@@ -40,7 +40,7 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
 ### Requisitos previos y descargas
 1. **Xiaomi Redmi Note 4 MTK (`nikel`)** con **bootloader desbloqueado**.
 2. **TWRP Recovery para `nikel`:**
-   - Descarga el [`twrp-nikel.img`](https://github.com/m08garcia/lineageos-20-xiaomi-nikel/releases/download/lineage-20.0-20261230-nikel/twrp-nikel.img) probado en la sección de Releases (o desde el [hilo de TWRP para `nikel` en XDA](https://xdaforums.com/t/twrp-3-1-1-for-nikel-device-tree-to-compile-it.3673324/)).
+   - Descarga el [`twrp-nikel.img`](https://github.com/m08garcia/lineageos-20-xiaomi-nikel/releases/download/lineage-20.0-20261230-nikel/twrp-nikel.img) probado en la sección de Releases (o desde el [hilo de TWRP para `nikel` en XDA](https://xdaforums.com/t/port-twrp-recovery-for-nikel.3823132/)).
    - Si todavía no tienes TWRP instalado, entra en modo fastboot (`Vol Abajo + Encendido`) y ejecuta:
      ```bash
      fastboot flash recovery twrp-nikel.img
@@ -84,3 +84,4 @@ Este port no habría sido posible sin el enorme trabajo previo de los siguientes
 - **[LineageOS](https://github.com/LineageOS)** — LineageOS 20.0 (Android 13), sistema de compilación y cámara Aperture.
 - **[TheMuppets](https://github.com/TheMuppets)** — Binarios precompilados de Widevine L3 AIDL de Android 13 (`android.hardware.drm-service.widevine` + `libwvaidl.so`, CDM v17.0.0) procedentes de [`proprietary_vendor_google_redfin`](https://github.com/TheMuppets/proprietary_vendor_google_redfin) (`lineage-20`).
 - **Xiaomi / MiCode (MIUI stock `nikel`)** — Código base del kernel original y binarios propietarios stock de cámara, firmware de módem, sensores Bosch BMI160 e infrarrojos (IR).
+- **[TWRP 3.3.1 para `nikel` (XDA Forums)](https://xdaforums.com/t/port-twrp-recovery-for-nikel.3823132/)** — Imagen de recovery TWRP 3.3.1 (`twrp-nikel.img`) incluida en la sección de Releases.
