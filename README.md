@@ -31,8 +31,10 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
 ---
 
 ## What Works
-- **Boot & Display:** Smooth 60 FPS Mali-T880 GPU acceleration, HWC2On1Adapter scaled/fading layer composition fix (no wallpaper blackouts or transition flicker)
-- **RIL / Mobile Data / Calls:** Dual-SIM, LTE/3G/2G, incoming/outgoing voice calls, SMS
+- **Boot & Display:** Smooth 60 FPS Mali-T880 GPU acceleration, HWC2On1Adapter scaled/fading layer composition fix (no wallpaper blackouts or transition flicker), 100% zero-copy hardware overlay on Home screen, and Mali-T880 `r12p1` UMM on-fault mapping fix (Chrome & WebView render cleanly with full hardware acceleration and `AndroidSurfaceControl`)
+- **Battery & Performance:** Accurate 4100 mAh `nikel` power profile, tuned MT6797 HPS + interactive CPU governor & PPM boost, Linux 4.2 `tcp_info` and `/proc/uid_cputime` fixes, plus silenced MobiCore hotplug spam
+- **Security / Lockscreen:** Hardware Trustonic TEE Gatekeeper (`android.hardware.gatekeeper@1.0-service.nikel`)
+- **RIL / Mobile Data / Calls:** Dual-SIM, LTE/3G/2G, incoming/outgoing voice calls, SMS (including Linux 4.6 `__sys_recvmmsg` backport fixing Chrome QUIC crashes)
 - **Wi-Fi & Bluetooth:** Full functionality (2.4/5 GHz Wi-Fi, BT audio & pairing)
 - **Audio:** Speaker, earpiece, microphone, 3.5 mm jack, in-call audio
 - **Cameras (Rear 13 MP & Front 5 MP):** Photo capture, video recording (~30 FPS), camera switching (CMDQ V5 32-bit ioctl & Marshmallow event remap + `GraphicBuffer` allocation fix)
@@ -44,6 +46,7 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
 - **USB:** MTP, ADB (`ro.adb.secure=1`), USB OTG
 
 ## Known Limitations
+- **Fingerprint Sensor:** Not working (the FPC/Goodix/FPSensor TrustZone SPI drivers on `nikel` depend on closed-source MIUI kernel integration not present in Xiaomi's open-source kernel drop; disabled cleanly so it causes no boot delay or battery drain).
 - **Widevine L1:** Not possible on `nikel` (no factory L1 TEE keys & unlocked bootloader); **Widevine L3** is provided.
 - **SELinux:** Permissive (required for legacy 3.18 MTK blobs).
 - **LTE Band 20 (800 MHz):** Hardware limitation of the Chinese MTK Redmi Note 4 (`nikel` does not have B20 RF hardware).
@@ -76,7 +79,8 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
    - The installer flashes `boot`, `cust` (`/vendor`), and `system` directly in streaming mode (~2 minutes) and **never touches** `recovery`, `nvram`, `preloader`, `lk`, or `tee`.
 5. *(Optional)* Flash **MindTheGapps 13.0 ARM64** and/or **Magisk**.
 6. Reboot to **System** (first boot takes ~2–3 minutes).
-   - *Note:* After a clean wipe, if your SIM card is not detected during the very first boot / Setup Wizard, simply **reboot once** after setup — the modem finishes initializing on the second boot and SIM/LTE will work normally.
+   - *Note (SIM on first boot):* After a clean wipe, if your SIM card is not detected during the very first boot / Setup Wizard, simply **reboot once** after setup — the modem finishes initializing on the second boot and SIM/LTE will work normally.
+   - *Note (Dirty flash from earlier builds):* This build switches from software Gatekeeper to hardware Trustonic TEE Gatekeeper. If dirty-flashing over an earlier build, **remove your PIN/pattern before flashing** (or delete `/data/system/locksettings.db*` and `/data/system_de/0/spblob/*` in TWRP). Clean installs work out of the box.
 
 ---
 

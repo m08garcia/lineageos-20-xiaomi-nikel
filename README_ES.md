@@ -18,8 +18,10 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
 ---
 
 ## Qué funciona
-- **Pantalla y GPU:** Aceleración completa Mali-T880 a 60 FPS y animaciones fluidas (parcheado `HWC2On1Adapter` para evitar parpadeos y desapariciones del fondo)
-- **Red móvil y llamadas:** Dual-SIM, 4G/3G/2G, llamadas entrantes/salientes y SMS
+- **Pantalla y GPU:** Aceleración completa Mali-T880 a 60 FPS, animaciones fluidas (`HWC2On1Adapter`), composición 100% por overlay hardware en la pantalla de inicio y corrección en el driver del kernel Mali-T880 `r12p1` (mapeo MMU de buffers UMM para eliminar fallos gráficos en Chrome/WebView con aceleración hardware completa)
+- **Batería y rendimiento:** Perfil real de batería de 4100 mAh, ajuste de HPS / governor `interactive` / PPM en el Helio X20, backport de `tcp_info` (Linux 4.2), corrección de `/proc/uid_cputime` y eliminación de spam de logs de MobiCore
+- **Seguridad / Bloqueo de pantalla:** Gatekeeper por hardware Trustonic TEE (`android.hardware.gatekeeper@1.0-service.nikel`)
+- **Red móvil y llamadas:** Dual-SIM, 4G/3G/2G, llamadas entrantes/salientes y SMS (incluye fix de `__sys_recvmmsg` que corrige cierres inesperados de Chrome por QUIC)
 - **Wi-Fi y Bluetooth:** Totalmente operativos
 - **Audio:** Altavoz, auricular, micrófono, jack 3.5 mm y audio en llamadas
 - **Cámaras (trasera 13 MP y frontal 5 MP):** Fotos, vídeo (~30 FPS) y cambio entre cámaras (CMDQ V5 32-bit + remapeo de eventos Marshmallow en kernel + corrección de `GraphicBuffer`)
@@ -30,6 +32,7 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
 - **DRM:** **Widevine L3** moderno de Android 13 (AIDL, CDM `v17.0.0`, OEMCrypto `17.1`) + ClearKey — verificado con DRM Info y Spotify
 
 ## Limitaciones conocidas
+- **Lector de huellas:** No funcional (los controladores SPI en TrustZone para los sensores de `nikel` dependen de la integración cerrada del kernel stock de MIUI; el servicio queda desactivado de forma limpia para no retrasar el arranque ni consumir batería).
 - **Widevine L1:** No es posible en `nikel` (sin claves L1 de fábrica en TEE y bootloader desbloqueado); incluye **Widevine L3**.
 - **SELinux:** Permissive (necesario por los blobs antiguos del kernel 3.18 de MediaTek).
 
@@ -60,7 +63,8 @@ Port no oficial de **LineageOS 20.0 (Android 13)** para el **Xiaomi Redmi Note 4
    - El script flashea en streaming `boot`, `cust` (`/vendor`) y `system` (~2 minutos) y **nunca toca** `recovery`, `nvram`, `preloader`, `lk` ni `tee`.
 5. *(Opcional)* Flashea **MindTheGapps 13.0 ARM64** y/o **Magisk**.
 6. Reinicia a **System** (el primer arranque tarda unos 2–3 minutos).
-   - *Nota:* Tras una instalación limpia, si no detecta la tarjeta SIM durante el primer arranque / asistente inicial, basta con **reiniciar una vez** al terminar — en el segundo arranque el módem queda inicializado y la SIM funciona con normalidad.
+   - *Nota (SIM en primer arranque):* Tras una instalación limpia, si no detecta la tarjeta SIM durante el primer arranque / asistente inicial, basta con **reiniciar una vez** al terminar — en el segundo arranque el módem queda inicializado y la SIM funciona con normalidad.
+   - *Nota (actualización sucia sobre builds anteriores):* Esta compilación cambia de Gatekeeper por software a Gatekeeper hardware Trustonic TEE. Si actualizas sin borrar datos desde una versión anterior, **quita tu PIN/patrón antes de flashear** (o borra `/data/system/locksettings.db*` y `/data/system_de/0/spblob/*` desde TWRP). En instalaciones limpias funciona directamente.
 
 ---
 
