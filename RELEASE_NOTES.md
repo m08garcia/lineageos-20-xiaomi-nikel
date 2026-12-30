@@ -6,9 +6,9 @@
 
 ## Downloads & Checksums
 - **Flashable TWRP ZIP:** `lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip` (~1.01 GiB)
-  - **SHA-256:** `a42a2556207c794fdb52cb16194ee2770d69e691f2d1e91b49ee9afe2ec64b59`
+  - **SHA-256:** `af12be3d67ae349593a98fb51d3db65de17b290e49c2b7637a8e1d975e4b47be`
 - **Tested TWRP Recovery (`nikel`):** `twrp-nikel.img` (16 MiB)
-  - **SHA-256:** `177dbe3d2c7da0230bf0367fff2ae15dbfed527e40e8e635493bca46c5c9a46b`
+  - **SHA-256:** `0ed7d02d131fbd55c05706d35970183247c0109a921b61c892aa764da64717ea`
 - **Google Apps (Optional):** [MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases/download/MindTheGapps-13.0.0-arm64-20231025_200931/MindTheGapps-13.0.0-arm64-20231025_200931.zip) ([LineageOS Wiki](https://wiki.lineageos.org/gapps/))
 - **Root (Optional):** [Magisk Releases](https://github.com/topjohnwu/Magisk/releases)
 
