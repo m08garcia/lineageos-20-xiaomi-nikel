@@ -4,9 +4,13 @@
 **Maintainer:** M08g ([@m08garcia](https://github.com/m08garcia))  
 **Target Device:** Xiaomi Redmi Note 4 MediaTek (`nikel` / MT6797M Helio X20) — **NOT Snapdragon `mido`!**
 
-## Download & Checksum
+## Downloads & Checksums
 - **Flashable TWRP ZIP:** `lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip` (~1.01 GiB)
-- **SHA-256:** `324697c57ecb22aeea511d7dd94d7935f1f843aac2352ae12a8e9522abb47e8c`
+  - **SHA-256:** `324697c57ecb22aeea511d7dd94d7935f1f843aac2352ae12a8e9522abb47e8c`
+- **Tested TWRP Recovery (`nikel`):** `twrp-nikel.img` (16 MiB)
+  - **SHA-256:** `177dbe3d2c7da0230bf0367fff2ae15dbfed527e40e8e635493bca46c5c9a46b`
+- **Google Apps (Optional):** [MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases) ([LineageOS Wiki](https://wiki.lineageos.org/gapps/))
+- **Root (Optional):** [Magisk Releases](https://github.com/topjohnwu/Magisk/releases)
 
 ## Highlights
 - Full **Android 13 / LineageOS 20.0** running on the stock Linux 3.18 MT6797M kernel

@@ -44,11 +44,18 @@ Unofficial **LineageOS 20.0 (Android 13)** port for the **Xiaomi Redmi Note 4 Me
 
 ## Installation Instructions (TWRP)
 
-### Prerequisites
+### Prerequisites & Downloads
 1. **Xiaomi Redmi Note 4 MTK (`nikel`)** with an **unlocked bootloader**.
-2. **TWRP** installed on `recovery`.
-3. Download the latest flashable ZIP from the **[Releases](../../releases)** page and verify its SHA-256 checksum.
-4. *(Optional)* Download **MindTheGapps 13.0 ARM64** (for Google Play Services) and/or **Magisk**.
+2. **TWRP Recovery for `nikel`:**
+   - Download tested [`twrp-nikel.img`](https://github.com/m08garcia/lineageos-20-xiaomi-nikel/releases/download/lineage-20.0-20261230-nikel/twrp-nikel.img) from this repository's Releases (or from the [XDA TWRP for `nikel` thread](https://xdaforums.com/t/twrp-3-1-1-for-nikel-device-tree-to-compile-it.3673324/)).
+   - If you don't have TWRP installed yet, boot into fastboot (`Vol Down + Power`) and run:
+     ```bash
+     fastboot flash recovery twrp-nikel.img
+     ```
+     Then boot straight into TWRP (`Vol Up + Power`).
+3. **ROM ZIP:** Download `lineage-20.0-20261230-UNOFFICIAL-nikel-M08g.zip` from the **[Releases](https://github.com/m08garcia/lineageos-20-xiaomi-nikel/releases)** page and verify its SHA-256 checksum.
+4. *(Optional)* **Google Apps (GApps):** Download **[MindTheGapps 13.0 ARM64](https://github.com/MindTheGapps/13.0.0-arm64/releases)** (official LineageOS 20 GApps — see [LineageOS GApps Wiki](https://wiki.lineageos.org/gapps/)).
+5. *(Optional)* **Root:** Download **[Magisk](https://github.com/topjohnwu/Magisk/releases)**.
 
 ### Flashing Steps
 1. **Back up** your important data (and ideally a TWRP backup of `NVRAM` / `Boot` / `System`).
